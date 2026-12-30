@@ -836,7 +836,26 @@ function r9point(d){
  return [1538,-58]
 }
 const initial9=Array.from({length:92},(_,j)=>r9point(j*25.4)),unit9=(name,j)=>assembly(-1,name+j);
+// Cross section at Y=6. Only the faces left open by WebGL clipping are painted here.
+const cutFaces9=[];
+function cutFace9(owner,x,z,geometry,color,depth=6,tilt=0){
+ const m=new T.Mesh(geometry,new T.MeshBasicMaterial({color,side:T.DoubleSide}));
+ m.rotation.order='YXZ';m.rotation.x=PI/2;m.rotation.y=tilt;
+ m.position.set(x,depth,z);owner.add(m);cutFaces9.push(m)
+}
+const disk9=new T.CircleGeometry(24,56),inside9=new T.CircleGeometry(22.7,56),hub9=new T.CircleGeometry(7,28);
+for(let j=0;j<46;j++){
+ const [x,z]=initial9[2*j],owner=unit9('roll',j);
+ cutFace9(owner,x,z,disk9,0x697980);
+ cutFace9(owner,x,z,inside9,0xe4e1d6,5.94);
+ cutFace9(owner,x,z,hub9,0x657480,5.88)
+}
+const faceA=49.1*PI/180,tx9=2687.3419184087797,tz9=-314.55914721823183;
+cutFace9(unit9('flap',6),tx9-67.7*cos(faceA),tz9+67.7*sin(faceA),new T.PlaneGeometry(121.4,3),0x255e71,6,faceA);
+cutFace9(unit9('flap',6),tx9,tz9,new T.CircleGeometry(7.5,30),0x4a5e66,5.94);
+cutFace9(assembly(-1,'comb'),tx9+149*cos(10.5*PI/180),tz9-149*sin(10.5*PI/180),new T.PlaneGeometry(284,3),0x5b6971,6,10.5*PI/180);
 function moveSort(t,drive,active){
+ for(const m of cutFaces9)m.visible=camIndex===11&&isLine()&&!single;
  const s=drive.u*t,pts=initial9.map((_,j)=>r9point(j*25.4+s));
  for(let j=0;j<92;j++){
   const k=(j+1)%92,[x,z]=pts[j],[u,v]=pts[k],[X,Z]=initial9[j],[U,V]=initial9[k];
